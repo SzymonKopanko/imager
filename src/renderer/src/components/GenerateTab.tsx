@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { GalleryEntry, GenerationRequest, Settings } from '../../shared/types'
+import type { ErrorEnvelope } from 'treasure-bin/src/err/index.ts'
+import ErrorBox from './ErrorBox'
 
 interface Props {
   settings: Settings
@@ -12,7 +14,7 @@ export default function GenerateTab({ settings }: Props): React.JSX.Element {
   const [height, setHeight] = useState(settings.height)
   const [steps, setSteps] = useState(settings.steps)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ErrorEnvelope | string | null>(null)
   const [result, setResult] = useState<GalleryEntry | null>(null)
 
   async function run(): Promise<void> {
@@ -21,7 +23,7 @@ export default function GenerateTab({ settings }: Props): React.JSX.Element {
       return
     }
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       const req: GenerationRequest = {
         mode: 'txt2img',
@@ -32,7 +34,8 @@ export default function GenerateTab({ settings }: Props): React.JSX.Element {
         steps,
       }
       const res = await window.imager.generate(req)
-      setResult(res)
+      if (res.ok) setResult(res.value)
+      else setError(res.error)
     } catch (e) {
       setError(String(e))
     } finally {
@@ -43,9 +46,11 @@ export default function GenerateTab({ settings }: Props): React.JSX.Element {
   async function expand(): Promise<void> {
     if (!prompt.trim()) return
     setBusy(true)
-    setError('')
+    setError(null)
     try {
-      setPrompt(await window.imager.expandPrompt(prompt.trim()))
+      const res = await window.imager.expandPrompt(prompt.trim())
+      if (res.ok) setPrompt(res.value)
+      else setError(res.error)
     } catch (e) {
       setError(String(e))
     } finally {
@@ -83,7 +88,7 @@ export default function GenerateTab({ settings }: Props): React.JSX.Element {
           Rozszerz prompt (Ollama)
         </button>
       </div>
-      {error && <div className="error">{error}</div>}
+      {error && <ErrorBox error={error} onClose={() => setError(null)} />}
       {result && (
         <div className="result">
           <img src={result.dataUrl} alt={result.record.prompt} />

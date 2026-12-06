@@ -1,3 +1,5 @@
+import type { ErrorEnvelope } from 'treasure-bin/src/err/index.ts'
+
 export interface Settings {
   comfyUrl: string
   ollamaUrl: string
@@ -75,5 +77,12 @@ export interface GalleryEntry {
 export interface VisionDescription {
   text: string
   source: 'ollama' | 'deepseek'
-  error?: string
 }
+
+/**
+ * Wynik wywołania IPC: sukces z wartością albo błąd w kopercie `ERR` z treasure-bin.
+ * Kształt koperty to kontrakt `docs/contracts/error-envelope.md`.
+ */
+export type Outcome<T> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: ErrorEnvelope }

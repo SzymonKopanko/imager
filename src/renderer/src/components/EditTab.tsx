@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import type { GenerationRequest, Settings } from '../../shared/types'
+import type { ErrorEnvelope } from 'treasure-bin/src/err/index.ts'
 import MaskEditor from './MaskEditor'
+import ErrorBox from './ErrorBox'
 
 interface Props {
   settings: Settings
@@ -14,7 +16,7 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
   const [prompt, setPrompt] = useState('')
   const [denoise, setDenoise] = useState(0.7)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<ErrorEnvelope | string | null>(null)
   const [result, setResult] = useState<{ dataUrl: string; imagePath: string } | null>(null)
   const [description, setDescription] = useState('')
 
@@ -38,7 +40,7 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
       return
     }
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       const req: GenerationRequest = {
         mode: 'inpaint',
@@ -51,7 +53,9 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
         inputImage: image,
         mask,
       }
-      setResult(await window.imager.generate(req))
+      const res = await window.imager.generate(req)
+      if (res.ok) setResult(res.value)
+      else setError(res.error)
     } catch (e) {
       setError(String(e))
     } finally {
@@ -65,7 +69,7 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
       return
     }
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       const req: GenerationRequest = {
         mode: 'img2img',
@@ -77,7 +81,9 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
         denoise,
         inputImage: image,
       }
-      setResult(await window.imager.generate(req))
+      const res = await window.imager.generate(req)
+      if (res.ok) setResult(res.value)
+      else setError(res.error)
     } catch (e) {
       setError(String(e))
     } finally {
@@ -88,11 +94,11 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
   async function describe(): Promise<void> {
     if (!image) return
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       const res = await window.imager.describeImage(image)
-      if (res.error) setError(res.error)
-      else setDescription(`${res.source}: ${res.text}`)
+      if (res.ok) setDescription(`${res.value.source}: ${res.value.text}`)
+      else setError(res.error)
     } catch (e) {
       setError(String(e))
     } finally {
@@ -139,7 +145,7 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
           Img2img (cały obraz)
         </button>
       </div>
-      {error && <div className="error">{error}</div>}
+      {error && <ErrorBox error={error} onClose={() => setError(null)} />}
       {result && (
         <div className="result">
           <img src={result.dataUrl} alt="wynik" />
