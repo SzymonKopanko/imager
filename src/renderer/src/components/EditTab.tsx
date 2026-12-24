@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { GenerationRequest, Settings } from '../../shared/types'
+import type { GenerationRequest, Settings } from '../../../shared/types'
 import type { ErrorEnvelope } from 'treasure-bin/src/err/index.ts'
 import MaskEditor from './MaskEditor'
 import ErrorBox from './ErrorBox'
@@ -54,7 +54,7 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
         mask,
       }
       const res = await window.imager.generate(req)
-      if (res.ok) setResult(res.value)
+      if (res.ok) setResult({ dataUrl: res.value.dataUrl, imagePath: res.value.record.imagePath })
       else setError(res.error)
     } catch (e) {
       setError(String(e))
@@ -82,7 +82,7 @@ export default function EditTab({ settings }: Props): React.JSX.Element {
         inputImage: image,
       }
       const res = await window.imager.generate(req)
-      if (res.ok) setResult(res.value)
+      if (res.ok) setResult({ dataUrl: res.value.dataUrl, imagePath: res.value.record.imagePath })
       else setError(res.error)
     } catch (e) {
       setError(String(e))

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildWorkflow, type GenerationRequest } from './comfy'
-import { DEFAULT_SETTINGS } from '../shared/types'
+import { buildWorkflow } from './comfy'
+import { DEFAULT_SETTINGS, type GenerationRequest } from '../shared/types'
 
 const s = { ...DEFAULT_SETTINGS }
 

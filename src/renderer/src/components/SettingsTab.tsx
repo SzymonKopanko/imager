@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Settings } from '../../shared/types'
+import type { Settings } from '../../../shared/types'
 
 interface Props {
   settings: Settings

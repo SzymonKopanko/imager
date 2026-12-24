@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { GalleryEntry, GenerationRequest, Settings } from '../../shared/types'
+import type { GalleryEntry, GenerationRequest, Settings } from '../../../shared/types'
 import type { ErrorEnvelope } from 'treasure-bin/src/err/index.ts'
 import ErrorBox from './ErrorBox'
 

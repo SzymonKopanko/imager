@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { GalleryEntry } from '../../shared/types'
+import type { GalleryEntry } from '../../../shared/types'
 import type { ErrorEnvelope } from 'treasure-bin/src/err/index.ts'
 import ErrorBox from './ErrorBox'
 
