@@ -1,9 +1,16 @@
 name: Node CI
 
 on:
-  push:
-    branches: [main, master]
   pull_request:
+    branches: [release]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
